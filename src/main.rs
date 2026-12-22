@@ -229,7 +229,10 @@ enum Commands {
         /// Place mutation worktrees under DIR/.soro-mutants-worktree instead of the project root.
         #[arg(long, value_name = "DIR")]
         scratch_dir: Option<PathBuf>,
-        /// Command used for the clean baseline and each viable mutant.
+        /// Command used for the clean baseline and each viable mutant. Cargo
+        /// package flags inside it (-p/--package, --workspace, --exclude,
+        /// or a bare --manifest-path) must match the --package selection
+        /// exactly.
         #[arg(long, default_value = "cargo test -q")]
         test_command: String,
         /// Run tests using cargo test (default) or an installed cargo-nextest.
@@ -3220,6 +3223,11 @@ fn run() -> Result<()> {
             if !package.is_empty() {
                 // #183: validate package names before they become shell words.
                 let package_words = command::package_words(&package)?;
+                // #322: a package scope written into --test-command must not
+                // contradict the CLI selection; report it before discovery
+                // or any baseline/mutant execution. A matching scope is run
+                // as written, without appending the selection a second time.
+                command::validate_package_scope(&test_command, &package)?;
                 if runner == Runner::Nextest && test_command == "cargo nextest run" {
                     test_command = format!("cargo nextest run {package_words}");
                 } else if runner == Runner::CargoTest && test_command == "cargo test -q" {

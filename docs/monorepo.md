@@ -19,7 +19,9 @@ Three facts decide what a run touches:
   moves it elsewhere.
 - **`-p`/`--package` narrows discovery inside a workspace.** It does not change
   the project root. With the default test command it also appends `-p NAME` to
-  `cargo test -q`. See [workspace package selection](../README.md#workspace-package-selection).
+  `cargo test -q`. Package flags inside a custom `--test-command` must match
+  the `-p` selection exactly; a contradictory scope is rejected before
+  anything runs. See [workspace package selection](../README.md#workspace-package-selection).
 
 ## Pattern 1: one package of a workspace
 

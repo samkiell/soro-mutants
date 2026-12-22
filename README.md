@@ -263,6 +263,7 @@ During test execution:
 - When using the default test command (`cargo test -q`), `-p <package>` is automatically appended for each selected package for both baseline and mutant test execution.
 - When using `cargo nextest` (`--runner nextest`), `-p <package>` is similarly passed to `cargo nextest run`.
 - When an explicit custom `--test-command` is provided, Soro Mutants executes the user's custom command as specified, while mutation discovery remains scoped strictly to the selected packages.
+- Package flags written into a custom `--test-command` (`-p`/`--package`, `--workspace`, `--exclude`, or a bare `--manifest-path` on a Cargo invocation) must match the `--package` selection exactly. A contradictory scope, such as `-p contract-a` with `--test-command 'cargo test -q -p contract-b'`, is reported as a conflicting package scope before anything runs, instead of mutating one package while testing another. A matching scope, such as `-p my-contract --test-command 'cargo test -q -p my-contract'`, runs as written without the selection being appended a second time.
 
 ### Cache isolation and invalidation
 
